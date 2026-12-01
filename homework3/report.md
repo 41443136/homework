@@ -26,7 +26,6 @@
 ```cpp
 #include <iostream>
 #include <cmath>
-
 using namespace std;
 
 template <class T> class Chain;
