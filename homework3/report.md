@@ -29,11 +29,9 @@
 
 using namespace std;
 
-// 前置宣告
 template <class T> class Chain;
 template <class T> class ChainIterator;
 
-// 1. 節點類別模板 ChainNode
 template <class T>
 class ChainNode {
     friend class Chain<T>;
@@ -43,10 +41,10 @@ private:
     ChainNode<T>* link;
 public:
     ChainNode(const T& element = T(), ChainNode<T>* next = nullptr)
-        : data(element), link(next) {}
+        : data(element), link(next) {
+    }
 };
 
-// 2. 迭代器類別模板 ChainIterator
 template <class T>
 class ChainIterator {
 private:
@@ -57,13 +55,11 @@ public:
     T& operator*() const { return current->data; }
     T* operator->() const { return &current->data; }
 
-    // 前置遞增 ++it
     ChainIterator& operator++() {
         current = current->link;
         return *this;
     }
 
-    // 後置遞增 it++
     ChainIterator operator++(int) {
         ChainIterator old = *this;
         current = current->link;
@@ -74,14 +70,12 @@ public:
     bool operator==(const ChainIterator right) const { return current == right.current; }
 };
 
-// 3. 帶表頭節點之環狀鏈結串列 Chain (整合 Available Space List)
 template <class T>
 class Chain {
 private:
-    ChainNode<T>* header; // 表頭節點 (Header Node)
-    static ChainNode<T>* av; // 可用空間串列 (Available Space List)
+    ChainNode<T>* header; 
+    static ChainNode<T>* av;
 
-    // 向 av 取得節點，若 av 為空則向系統配置
     ChainNode<T>* GetNode(const T& element, ChainNode<T>* next = nullptr) {
         ChainNode<T>* x;
         if (av != nullptr) {
@@ -89,7 +83,8 @@ private:
             av = av->link;
             x->data = element;
             x->link = next;
-        } else {
+        }
+        else {
             x = new ChainNode<T>(element, next);
         }
         return x;
@@ -98,20 +93,19 @@ private:
 public:
     typedef ChainIterator<T> iterator;
 
-    // 建構子：建立表頭節點並指向自己形成環狀
+    // 建構
     Chain() {
         header = GetNode(T());
         header->link = header;
     }
 
-    // 解構子：利用環狀特性將整條串列歸還給 av
     ~Chain() {
         Clear();
         header->link = av;
         av = header;
     }
 
-    // 清空資料節點（保留 header），將整段節點串接回 av
+ 
     void Clear() {
         if (header->link != header) {
             ChainNode<T>* last = header->link;
@@ -124,11 +118,9 @@ public:
         }
     }
 
-    // 迭代器起點與終點
     iterator Begin() const { return iterator(header->link); }
     iterator End() const { return iterator(header); }
 
-    // 在串列尾端新增節點
     void InsertBack(const T& element) {
         ChainNode<T>* newNode = GetNode(element, header);
         ChainNode<T>* last = header;
@@ -141,7 +133,6 @@ public:
     bool IsEmpty() const { return header->link == header; }
 };
 
-// 初始化靜態可用空間串列指標
 template <class T>
 ChainNode<T>* Chain<T>::av = nullptr;
 
@@ -153,27 +144,24 @@ struct Term {
     Term(T c = 0, int e = -1) : coef(c), exp(e) {}
 };
 
-// 4. 多項式類別模板 Polynomial
+
 template <class T>
 class Polynomial {
 private:
-    Chain<Term<T>> poly; // 內部使用環狀鏈結串列儲存
+    Chain<Term<T>> poly; 
 
 public:
-    // 預設建構子
+
     Polynomial() {}
 
-    // (c) 拷貝建構子 (Deep Copy)
     Polynomial(const Polynomial<T>& a) {
         for (typename Chain<Term<T>>::iterator it = a.poly.Begin(); it != a.poly.End(); ++it) {
             poly.InsertBack(*it);
         }
     }
 
-    // (e) 解構子（交由成員 poly 解構子自動歸還所有節點至 av）
     ~Polynomial() {}
 
-    // (d) 賦值運算子多載 (Deep Copy)
     const Polynomial<T>& operator=(const Polynomial<T>& a) {
         if (this != &a) {
             poly.Clear();
@@ -184,7 +172,6 @@ public:
         return *this;
     }
 
-    // (f) 多項式加法 (*this + b)
     Polynomial<T> operator+(const Polynomial<T>& b) const {
         Polynomial<T> c;
         typename Chain<Term<T>>::iterator aIt = poly.Begin();
@@ -198,10 +185,12 @@ public:
                 }
                 ++aIt;
                 ++bIt;
-            } else if (aIt->exp > bIt->exp) {
+            }
+            else if (aIt->exp > bIt->exp) {
                 c.poly.InsertBack(*aIt);
                 ++aIt;
-            } else {
+            }
+            else {
                 c.poly.InsertBack(*bIt);
                 ++bIt;
             }
@@ -213,7 +202,6 @@ public:
         return c;
     }
 
-    // (g) 多項式減法 (*this - b)
     Polynomial<T> operator-(const Polynomial<T>& b) const {
         Polynomial<T> c;
         typename Chain<Term<T>>::iterator aIt = poly.Begin();
@@ -227,10 +215,12 @@ public:
                 }
                 ++aIt;
                 ++bIt;
-            } else if (aIt->exp > bIt->exp) {
+            }
+            else if (aIt->exp > bIt->exp) {
                 c.poly.InsertBack(*aIt);
                 ++aIt;
-            } else {
+            }
+            else {
                 c.poly.InsertBack(Term<T>(-(bIt->coef), bIt->exp));
                 ++bIt;
             }
@@ -242,7 +232,6 @@ public:
         return c;
     }
 
-    // (h) 多項式乘法 (*this * b)
     Polynomial<T> operator*(const Polynomial<T>& b) const {
         Polynomial<T> c;
         for (typename Chain<Term<T>>::iterator aIt = poly.Begin(); aIt != poly.End(); ++aIt) {
@@ -259,7 +248,6 @@ public:
         return c;
     }
 
-    // (i) 代入求值 Evaluate(x)
     float Evaluate(float x) const {
         float ans = 0.0f;
         for (typename Chain<Term<T>>::iterator it = poly.Begin(); it != poly.End(); ++it) {
@@ -268,11 +256,9 @@ public:
         return ans;
     }
 
-    // (a) 輸入運算子多載：外部格式 n c1 e1 c2 e2 ... cn en
     template <class U>
     friend istream& operator>>(istream& is, Polynomial<U>& x);
 
-    // (b) 輸出運算子多載：外部格式 n c1 e1 c2 e2 ... cn en
     template <class U>
     friend ostream& operator<<(ostream& os, const Polynomial<U>& x);
 };
@@ -309,10 +295,10 @@ ostream& operator<<(ostream& os, const Polynomial<T>& x) {
 int main() {
     Polynomial<int> p1, p2;
 
-    cout << "請輸入 p1 (格式: n c1 e1 c2 e2 ...): ";
+    cout << "請輸入 p1 (格式如: n c1 e1 c2 e2 ...): ";
     cin >> p1;
 
-    cout << "請輸入 p2 (格式: n c1 e1 c2 e2 ...): ";
+    cout << "請輸入 p2 (格式如: n c1 e1 c2 e2 ...): ";
     cin >> p2;
 
     cout << "\n--- 輸出結果 (外部表示法) ---" << endl;
@@ -321,7 +307,8 @@ int main() {
 
     Polynomial<int> pAdd = p1 + p2;
     Polynomial<int> pSub = p1 - p2;
-    Polynomial<int> pMul = p1 * p2;
+
+     Polynomial<int> pMul = p1 * p2;
 
     cout << "p1 + p2 = " << pAdd << endl;
     cout << "p1 - p2 = " << pSub << endl;
@@ -399,7 +386,7 @@ $ ./poly_circular
 在本次從陣列實作演進至鏈結串列實作的過程中，主要設計考量如下：
 
 1. **消除邊界判斷的複雜度**：
-   在傳統單向鏈結串列中，插入第一個節點、刪除首節點或處理空串列時，都必須撰寫額外的 `if (head == nullptr)` 判斷式。引入**表頭節點（Header Node）**並使尾端指回表頭形成環狀後，串列永遠至少存在表頭節點，使迭代器的起始（`header->link`）與終止條件（`header`）高度統一，大幅降低指標操作出錯的機率。
+   在傳統單向鏈結串列中，插入第一個節點、刪除首節點或處理空串列時，都必須撰寫額外的 `if (head == nullptr)` 判斷式。引入** 表頭節點（Header Node）**並使尾端指回表頭形成*環狀*後，串列永遠至少存在表頭節點，使迭代器的起始與終止條件高度統一，大幅降低指標操作出錯的機率。
 2. **模板與迭代器的抽象化優勢**：
    將底層儲存結構抽離為 `Chain<T>` 並設計 `ChainIterator<T>`，不僅讓程式碼結構清晰，未來若需將係數從 `int` 擴充為 `float` 或 `double`，只需修改模板參數 `Polynomial<float>` 即可無痛轉換，具備極佳的擴充性。
 3. **Available Space List 對記憶體管理的最佳化**：
