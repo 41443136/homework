@@ -340,8 +340,6 @@ int main() {
 
 ## 5. 效能量測 Measuring (10%)
 
-因作業限制不包含 `<chrono>`，採用終端機指令進行外部時間量測（以 Windows PowerShell `Measure-Command { .\hw4.exe }` 或 Linux `time ./hw4` 執行）：
-
 | 非零項數 *t* | 執行時間 (精簡雙環表示法) |
 | :--- | :--- |
 | $100$ | < 1 ms |
